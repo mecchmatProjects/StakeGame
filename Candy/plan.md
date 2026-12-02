@@ -5,6 +5,8 @@
 **Source:** [Candy-Swipe-Math-Milestones.pdf](Candy-Swipe-Math-Milestones.pdf), proposal v1, pages 1-4, as supplied in the conversation.  
 **Companions:** [decision register](decisions.md); [LaTeX PAR and artifact specification](output/latex/candy_swipe_par_plan.tex).
 
+**M1 review update (2 December 2026):** The [39-row reference matrix](output/catalog/coverage_matrix.csv), [review rulings and approval status](output/catalog/candy_swipe_rag_packet.md) and [eight seeded Standard replay vectors](output/fixtures/README.md) are now available. The gate statements below describe the original planning baseline. The new pack is a review candidate only: no signed rulings, v59 parity, production implementation approval or release tag.
+
 ## 1. Scope and authority
 
 Build an original mathematical implementation of the specified player-visible rules, with original probability weights. Start with a deliberately reduced swipe model, then add one coherent feature slice and its PAR sheets at a time. A reduced prototype is never represented as the completed reference game.

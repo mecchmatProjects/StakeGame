@@ -1,0 +1,40 @@
+id,requirements,scope,source,v59_capture,rule_or_boundary,decision,fixture,expected,delivery
+REF,REQ-001,all,PDF p2 & publisher listing,pending,Commissioned targets vs public listing,D01 D17,NEXT-reference,Use PDF cap and configured targets; do not copy published RTP,open
+STANDARD,REQ-002,Standard,PDF p2,pending,One legal move and all consequences at 1B,D04 D10,M1-zero,Debit B once; no further debit for cascades or earned Ice,base path only
+LUCK,REQ-002 REQ-013,Extra Luck,PDF pp2/4,pending,2B and 2.5x natural Ice entry probability per paid play,D12,NEXT-luck-session,One 2B debit; compare entry rates in repeated sessions with meter active,M3/M4
+ENH,REQ-002 REQ-014,Enhanced Moves,PDF p2,pending,50B with a guaranteed multiplier break and increased rockets/bombs,D07 D13,NEXT-enh-edge,Every legal action on every supported offer breaks a multiplier; document both special rates,M3
+BUY,REQ-002 REQ-015,Ice Bonus Buy,PDF pp2/3,pending,100B starts five free moves,D11,NEXT-ice-buy,Debit 100B once; save and restore regular board/cursors and meter,M3
+MAY,REQ-002 REQ-015,Multi Mayhem,PDF p2,pending,1000B per move with half-board multipliers,D14,NEXT-may-start,At maximum B debit 200000000; verify approved half-of-49 selection,M3
+MAY-REFILL,REQ-015 REQ-016,Multi Mayhem,PDF p2,pending,Multiplier supply and activation persistence,D14,NEXT-may-refill,Track marked cells at entry and incoming marks across each refill and exit,M3
+STAKE,REQ-003,all,PDF p2,pending,25 KRW amounts from 200 to 200000,D15,M1-opening,Run same Standard offer at B=200 and 200000; full ladder checked later,M1 endpoints/M4 ladder
+BOARD,REQ-004,all regular boards,PDF pp2/3 & owner strip direction,pending,Six colours on 7x7; initial distribution and waiting lines,D02,M1-opening,Seed reproduces displayed board; waiting lines do not resolve before acceptance,M1 base path
+DEAD,REQ-004 REQ-016,all with board,PDF p3,pending,Stable board with no legal move vs initial draw,D02,NEXT-dead,Provide a playable replacement without charge; specify state and cursor transition,M2/M3
+REJECT,REQ-005,regular,PDF pp2/3,pending,Four-direction adjacency and no-match rejection,D04,M1-reject,Playable board unchanged; debit and gross both 0; no cursor advance,M1
+ZERO,REQ-006 REQ-007,regular,PDF p2,pending,One opening triple then stable,D04 D05,M1-zero,C=1 and M=1; debit B; gross 0,M1
+OPENING,REQ-006 REQ-007,regular,PDF p2,pending,Paying opening without a later chain,D04 D05,M1-opening,Two disjoint triples; C=2 and M=1; gross B/20,M1
+REFILL2,REQ-006 REQ-007,regular,PDF pp1/2,pending,Second refill brings a multiplier then a later clear collects it,D02 D07,M1-refill2,No credit on landing; trace tagged candy to its break; exact final gross at both limits,M1
+SHAPE4,REQ-006,all line play,PDF p2,pending,Run of four along either axis,D05,NEXT-shape4,Full row or column clears once,M2
+SHAPE5,REQ-006,all line play,PDF p2,pending,Run of five or more,D05,NEXT-shape5,Clear all instances of qualifying colour and union competing effects,M2
+RECT,REQ-006,all line play,PDF p2,pending,L/T/+ and simultaneous intersections,D05,NEXT-shape-rect,Enclosing rectangle and concurrent qualified clear effects with no duplicate cells,M2
+CHAIN,REQ-007,regular,PDF p2,pending,Per-step floor and multiplier sum,D05 D07,NEXT-chain-sum,C=4 with x2 and x5 pays 270 at B=200; discard each step remainder separately,M2
+GRAVITY,REQ-004 REQ-006,all line play,PDF p2 & owner strip direction,pending,Fall and strip refill before recheck,D02,M1-refill2,Survivors keep order and identity; refill from above each strip cursor,M1 base path
+SWAPPED,REQ-005 REQ-008,all with specials,PDF p3,pending,Swap one or two rockets/bombs,D04 D06,NEXT-special-swap,Swapped specials fire in first step; resolve both destinations before union,M2
+ROCKET,REQ-008,regular and Ice,PDF p3,pending,Directional rocket vs board edge or ice,D06,NEXT-rocket-ice,Stop at first ice; record direction and affected coordinates,M2/M3
+BOMB,REQ-008,all with specials,PDF p3,pending,3x3 bomb at corner/edge and overlapping blasts,D06,NEXT-bomb-clip,Clipped square and union; no off-board counts,M2
+ARM,REQ-008,all with specials,PDF p3,pending,Line or adjacent break arms next step; blast arms blast,D06,NEXT-arm-fall,Record old/new coordinates; next-step firing after gravity not same-step recursion,M2
+SHUFFLE,REQ-009,regular refill,PDF p3,pending,Shuffle vs concurrent line/armed special/meter,D08 D10,NEXT-shuffle-conflict,Stop on landing; keep earnings and resolve earned trigger under signed priority,M2/M3
+FIRST-SHUFFLE,REQ-009,regular opening,PDF p3,pending,Initial shuffle distinct from refill shuffle,D02 D08,NEXT-initial-shuffle,Exclude from initial support if agreed; otherwise reference ruling needed,M2
+METER,REQ-010 REQ-016,regular to natural Ice,PDF p3,pending,Third magic and overflow in a simultaneous clear,D10,NEXT-meter-overflow,Preserve prior progress; trigger and attribute natural bonus once to parent debit,M3
+ICE-START,REQ-011,natural Ice and Ice Buy,PDF p3,pending,Five moves and two rows of blocks,D09 D11,NEXT-ice-start,Record block coordinates and strengths and only reveal allowed values,M3
+ICE-HIT,REQ-011,natural Ice and Ice Buy,PDF p3,pending,Two-/three-hit blocks with orthogonal/simultaneous breaks,D09,NEXT-ice-hit,Observe hit count and reveal timing; credit multiplier once at destruction,M3
+ICE-ZERO,REQ-012,natural Ice and Ice Buy,PDF p3,pending,No broken ice or zero bonus award,D09 D10,NEXT-ice-zero,Check empty multiplier convention separately; no extra debit or negative award,M3
+ICE-LAST,REQ-012,natural Ice and Ice Buy,PDF p3,pending,Last scheduled move breaks magic; expiry or last block destroyed,D09 D10,NEXT-ice-extend,Add a move for each broken magic; record final-block priority and end reason,M3
+ICE-PAY,REQ-010 REQ-012,natural Ice and Ice Buy,PDF p3,pending,Bonus-wide chains and broken-ice multipliers,D09 D10 D15,NEXT-ice-pay,Subtract free first chain once across feature; add natural award to trigger once,M3
+SESSION,REQ-016,all,PDF p3,pending,Mode on/off and stake edits around visible offers,D02 D03,NEXT-mode-switch,Record before/after board meter B choices and debit; test shopping,M3/M4
+RESUME,REQ-017,all,PDF p3,pending,Retry interrupted move/bonus vs exit with unspent meter,D03 D11 D18,NEXT-resume,Reset only unspent meter on refresh/exit; accepted result resumes once without extra debit or award,M3
+CAP,REQ-018,all,PDF pp2/3,pending,Below/at/above cap and trigger plus Ice,D15,NEXT-root-cap,Sum exact gross; one cap at 49999.95B then whole-KRW floor; max award 9999990000,M3/M4
+BUCKETS,REQ-019 REQ-026,each paid entry,PDF pp3/4,pending,Zero/below/equal/above actual cost plus rare/capped,D15 D17,NEXT-cost-classes,Exercise reachable classes per mode; no unreachable claim without reason or proof,M3/M4
+POLICY,REQ-020 REQ-021 REQ-022 REQ-023,each paid entry,PDF p4,pending,Uniform legal vs deterministic strongest visible; persistence and switching,D16 D17,NEXT-policy,One config per mode; session-aware paired difference and per-policy intervals on final config,M4
+PAR,REQ-019 REQ-023 REQ-024,each paid entry,PDF p4,pending,Gross/actual KRW and risk statistics,D12 D17,NEXT-par,Reconcile nonoverlapping contributions plus hits/bonus/buys/distribution/depth/tails/cap to independent estimate,M4
+EXPORT,REQ-024 REQ-025 REQ-027,all,PDF pp1/4,pending,Versioned inputs and expected traces; release identity,D18,M1-refill2,Client can replay both stake limits; later locked build and signed revision with hashes,M1 base paths/M4 release
+TERMS,REQ-028 REQ-029 REQ-030,project,PDF pp1/4,not applicable,Kickoff and milestones; rounds/support/rights/license inventory,D19,NEXT-acceptance,Record authorized delivery and commercial acceptance separately; not inferred from tests,owner action

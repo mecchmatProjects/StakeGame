@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Swipe | M1 review player</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: separate; border-spacing: 3px; margin: 1rem 0; }
+  td { width: 2.6rem; height: 2.6rem; text-align: center; border: 1px solid #444; color: #141414; }
+  td.mark { outline: 3px solid #222; outline-offset: -3px; font-weight: bold; }
+  button, select { font: inherit; margin-right: .4rem; }
+  output { display: block; min-height: 1.5em; }
+</style>
+<h1>Candy Swipe: M1 review player</h1>
+<p>Open the local <b>m1_expected.jsonl</b> file. Choose a deal and step through its recorded swipe.
+This is offline playback, not live wagering or an engine for arbitrary moves.</p>
+<label>Replay pack <input type="file" id="file" accept=".jsonl"></label>
+<p><label>Deal <select id="deal" disabled></select></label></p>
+<output id="message" aria-live="polite"></output>
+<table id="board" aria-label="Expected board, top row first"></table>
+<button id="back" disabled>Previous</button><button id="next" disabled>Next</button>
+<p id="details"></p>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const colors = {R:"#f6a4a4", O:"#ffca95", Y:"#ffe881", G:"#a9e3ac", B:"#acdbfa", P:"#d5b6f5", ".":"#eee"};
+let records = [], frames = [], pos = 0;
+const xy = ([x,y]) => `(${x},${y})`;
+function render() {
+  const [title, rows, marked, detail] = frames[pos];
+  const selected = new Set(marked.map(xy));
+  el("message").textContent = `${pos + 1}/${frames.length}: ${title}`;
+  el("details").textContent = detail;
+  el("board").replaceChildren(...rows.map((row,y) => {
+    const tr = document.createElement("tr");
+    row.forEach((v,x) => {
+      const td = tr.insertCell();
+      td.textContent = v;
+      td.style.backgroundColor = colors[v[0]];
+      if (selected.has(xy([x,y]))) td.className = "mark";
+    });
+    return tr;
+  }));
+  el("back").disabled = pos === 0;
+  el("next").disabled = pos === frames.length - 1;
+  el("next").textContent = pos === 0 ? "Try recorded swipe" : "Next";
+}
+function selectDeal() {
+  const v = records[el("deal").selectedIndex];
+  frames = [
+    ["Offer", v.initial_board, v.swap_xy, `Base stake ${v.base_stake_krw} KRW. Swipe ${v.swap_xy.map(xy).join(" to ")} (column,row; zero-based).`],
+    [v.accepted ? "Swipe accepted" : "Swipe rejected", v.after_swap, v.swap_xy, `Debit: ${v.debit_krw} KRW.`]
+  ];
+  for (const s of v.steps) {
+    frames.push([`Step ${s.index}: clear`, s.before, s.cleared_xy,
+      `${s.unique_broken} candies; running C=${s.C}, M=${s.M}. Values collected here: ${s.collected.map(m => m.value).join(", ") || "none"}.`],
+      [`Step ${s.index}: fall`, s.after_fall, [], "Dots are empty. Do not check matches yet."],
+      [`Refill ${s.index}`, s.after_refill, s.refills.map(p => p.xy), "Outlined candies just landed. A *2 is not collected until broken."]);
+  }
+  frames.push([v.end_reason, v.final_board, [],
+    `Debit ${v.debit_krw} KRW; gross award ${v.gross_award_krw} KRW; net ${v.net_change_krw} KRW.`]);
+  pos = 0;
+  render();
+}
+el("file").onchange = async event => {
+  records = []; frames = [];
+  el("deal").replaceChildren(); el("board").replaceChildren();
+  el("deal").disabled = el("back").disabled = el("next").disabled = true;
+  el("message").textContent = el("details").textContent = "";
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    records = (await file.text()).trim().split(/\r?\n/).map(line => JSON.parse(line));
+    if (records.some(v => v.version !== "m1-rc1" || !Array.isArray(v.initial_board) || !Array.isArray(v.steps)))
+      throw new Error("Select m1_expected.jsonl from the m1-rc1 pack.");
+    for (const v of records) el("deal").add(new Option(v.id));
+    el("deal").disabled = false;
+    selectDeal();
+  } catch (error) {
+    el("deal").disabled = el("back").disabled = el("next").disabled = true;
+    el("message").textContent = `Cannot play this pack: ${error.message}`;
+  }
+};
+el("deal").onchange = selectDeal;
+el("next").onclick = () => { pos++; render(); };
+el("back").onclick = () => { pos--; render(); };
+</script>
+</html>

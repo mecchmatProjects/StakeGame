@@ -30,6 +30,8 @@ Every decision needs an owner/client approval, date, evidence link and rules ver
 
 ## Approval format
 
+**M1 update, 2 December 2026:** [All-mode matrix](output/catalog/coverage_matrix.csv), [specific rulings for review](output/catalog/candy_swipe_rag_packet.md) and [seeded Standard candidates](output/fixtures/README.md) are ready for client review. The client explicitly requested candidates only; **no rule approved**. Use the newer ruling sheet as the proposal; retain this register for IDs and open questions. Neither historical RTP JSON is a fixture pack.
+
 For each row, record: decision ID; approved text; capture/help reference or explicit deviation; approving party/date; rules version; affected requirements/tasks/PAR sheets; fixture IDs. A changed ruling invalidates affected reports/configurations and requires a new release identity.
 
 ## What can proceed without resolving every row
