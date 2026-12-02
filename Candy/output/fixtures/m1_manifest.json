@@ -10,7 +10,7 @@
     "tests/test_m1_fixtures.py": "cc47eb9df2d0dda12fb52686d6461ef896149e50860deab70a80dd9886835a5c",
     "output/fixtures/play_m1.html": "6c2672c2bee42baa26fb1e8685a41a0745b347a673fe28f357dd442f9bda0243",
     "output/catalog/coverage_matrix.csv": "6c5e58169da6529ff53d72b847eeaf10471b12c3b0a5e6d0df24d0ae77f5c676",
-    "output/catalog/candy_swipe_rag_packet.md": "11a2e794e716ae78c8ae6fd07d707c3050f47566d9b5c9a8b5acc9b12c2e98ef",
+    "output/catalog/candy_swipe_rag_packet.md": "68933a81f76e88b48fafc8cd44e54f15645adaca21f2972d2e921118b157e584",
     "output/fixtures/m1.jsonl": "fdaf5eaa153e1f94c9a5779d0fe86ade5241c848d266a8fe7006f27d37108b53",
     "output/fixtures/m1_expected.jsonl": "9dd659da9eba11c9e88cb05cd00f5115fa083373d580c7ce68d0bb6b191537a2"
   }

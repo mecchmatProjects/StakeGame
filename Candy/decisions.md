@@ -1,6 +1,6 @@
 # Candy Swipe: decisions required before implementation
 
-Status: **DRAFT / NOT APPROVED**. Source: [Candy-Swipe-Math-Milestones.pdf](Candy-Swipe-Math-Milestones.pdf), pages 1-4, proposal v1, 30 November 2026. This register uses the parsed attachment supplied by the user; no reference demo or hard-to-reach capture has been independently inspected.
+Status: **DRAFT / NOT APPROVED**. Source: [Candy-Swipe-Math-Milestones.pdf](Candy-Swipe-Math-Milestones.pdf), pages 1-4, proposal v1, 30 November 2026. This register uses the parsed attachment supplied by the user; no reference demo or hard-to-reach capture has been independently inspected. A separate [written model-rulings and reference-gap register](output/catalog/candy_swipe_rag_packet.md) now gives deterministic recommendations for D01-D19; these are not client rulings or v59 observations.
 
 The PDF supersedes earlier chat suggestions. In particular: an opening clear can pay; collected multiplier values are **added**; paid entries cost 1, 2, 50, 100 and 1,000 times B; the cap is 49,999.95 B; unspent meter state is not assumed to reset after every wager. The proposed milestone fees total USD 3,300, not the earlier illustrative quote. Recording these terms does not accept a contract or confirm availability.
 
@@ -30,7 +30,7 @@ Every decision needs an owner/client approval, date, evidence link and rules ver
 
 ## Approval format
 
-**M1 update, 2 December 2026:** [All-mode matrix](output/catalog/coverage_matrix.csv), [specific rulings for review](output/catalog/candy_swipe_rag_packet.md) and [seeded Standard candidates](output/fixtures/README.md) are ready for client review. The client explicitly requested candidates only; **no rule approved**. Use the newer ruling sheet as the proposal; retain this register for IDs and open questions. Neither historical RTP JSON is a fixture pack.
+**M1 update, 2 December 2026:** [All-mode matrix](output/catalog/coverage_matrix.csv), [written recommended rulings/reference gaps](output/catalog/candy_swipe_rag_packet.md) and [seeded Standard candidates](output/fixtures/README.md) are ready for client review. The client explicitly requested candidates only; **no rule approved**. This register retains D01-D19 and dependency tracking; the linked ruling sheet is the detailed proposal. Neither historical RTP JSON is a fixture pack.
 
 For each row, record: decision ID; approved text; capture/help reference or explicit deviation; approving party/date; rules version; affected requirements/tasks/PAR sheets; fixture IDs. A changed ruling invalidates affected reports/configurations and requires a new release identity.
 
