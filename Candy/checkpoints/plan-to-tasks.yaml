@@ -1,0 +1,74 @@
+metadata:
+  generated: "2026-11-30"
+  source_plan: "Candy/plan.md"
+  target_tasks: "Candy/plan.md"
+  status: "DRAFT"
+summary:
+  total_plan_items: 10
+  covered_plan_items: 10
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 24
+  orphan_tasks: 0
+phases:
+  - {plan_item: P0, tasks: [T001, T002, T003, T004]}
+  - {plan_item: P1, tasks: [T005, T006]}
+  - {plan_item: P2, tasks: [T007, T008]}
+  - {plan_item: P3, tasks: [T009, T010, T011]}
+  - {plan_item: P4, tasks: [T012, T013]}
+  - {plan_item: P5, tasks: [T014, T015]}
+  - {plan_item: P6, tasks: [T016]}
+  - {plan_item: P7, tasks: [T017]}
+  - {plan_item: P8, tasks: [T018, T019, T020]}
+  - {plan_item: P9, tasks: [T021, T022, T023, T024]}
+dependencies:
+  T001: []
+  T002: [T001]
+  T003: [T002]
+  T004: [T003, T008]
+  T005: [T003]
+  T006: [T005]
+  T007: [T006]
+  T008: [T007]
+  T009: [T008]
+  T010: [T009]
+  T011: [T004, T010]
+  T012: [T010]
+  T013: [T012]
+  T014: [T013]
+  T015: [T014]
+  T016: [T010, T014]
+  T017: [T013, T014]
+  T018: [T016, T017]
+  T019: [T018]
+  T020: [T015, T019]
+  T021: [T020]
+  T022: [T021]
+  T023: [T022]
+  T024: [T011, T023]
+approval_prerequisites:
+  all_implementation_tasks: "Approved rule/design sections for the selected scope, not this draft alone"
+  T003: [D04, D15, D18]
+  T005: [D02, D04, D15]
+  T007: [D05, D07]
+  T009: [D06, D08]
+  T010: [D16]
+  T012: [D09, D10, D15]
+  T014: [D12]
+  T016: [D13]
+  T017: [D11]
+  T018: [D14]
+  T019: [D03, D18]
+  T021: [D16, D17]
+  T024: [D19]
+missing_plan_items: []
+orphan_tasks: []
+upstream_trace: "spec-to-plan.yaml maps REQ IDs to these plan items; plan.md includes descriptions/evidence."
+validation:
+  passed: false
+  scope: "Execution-readiness gate"
+  errors:
+    - "This draft is not executable authorization; prerequisite decisions/design are not approved."
+  warnings:
+    - "Task order is a dependency graph; the M1 fixture task needs a narrow P2 path."
+    - "Future tests and numerical results have not been generated."

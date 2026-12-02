@@ -1,0 +1,91 @@
+{
+  "version": "p1_strips_v1",
+  "hot_params": {
+    "L": 800,
+    "lmin": 16,
+    "lmax": 28,
+    "mf": 3,
+    "cmin": 12,
+    "cmax": 16,
+    "p2": 0.3,
+    "seed": 5
+  },
+  "cold_params": {
+    "L": 120,
+    "p_pair": 0.5,
+    "seed": 1
+  },
+  "seeds": {
+    "calibrate": 20260501,
+    "frontier": 20260502,
+    "mix": 20260503
+  },
+  "weight_total": 1000000,
+  "band": 0.95,
+  "symbols": "ROYGBP",
+  "palettes": [
+    [
+      0,
+      2,
+      4
+    ],
+    [
+      1,
+      3,
+      5
+    ]
+  ],
+  "quick": false,
+  "sets": {
+    "HOT": "p1_hot_v1.csv",
+    "COLD": "p1_cold_v1.csv"
+  },
+  "weights": [
+    {
+      "target": 0.5,
+      "HOT": 99619,
+      "COLD": 900381
+    },
+    {
+      "target": 0.55,
+      "HOT": 109580,
+      "COLD": 890420
+    },
+    {
+      "target": 0.6,
+      "HOT": 119542,
+      "COLD": 880458
+    },
+    {
+      "target": 0.65,
+      "HOT": 129504,
+      "COLD": 870496
+    },
+    {
+      "target": 0.7,
+      "HOT": 139466,
+      "COLD": 860534
+    },
+    {
+      "target": 0.75,
+      "HOT": 149428,
+      "COLD": 850572
+    },
+    {
+      "target": 0.8,
+      "HOT": 159390,
+      "COLD": 840610
+    },
+    {
+      "target": 0.85,
+      "HOT": 169352,
+      "COLD": 830648
+    },
+    {
+      "target": 0.9,
+      "HOT": 179313,
+      "COLD": 820687
+    }
+  ],
+  "hot_rtp_best": 5.019146149999964
+}

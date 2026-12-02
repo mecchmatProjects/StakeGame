@@ -1,0 +1,101 @@
+{
+  "version": "p1_strips_v2",
+  "hot_params": {
+    "L": 800,
+    "lmin": 16,
+    "lmax": 28,
+    "mf": 3,
+    "cmin": 12,
+    "cmax": 16,
+    "p2": 0.3,
+    "seed": 5,
+    "split": true
+  },
+  "cold_params": {
+    "L": 120,
+    "p_pair": 0.5,
+    "seed": 1
+  },
+  "seeds": {
+    "calibrate": 20260501,
+    "frontier": 20260502,
+    "mix": 20260503
+  },
+  "weight_total": 1000000,
+  "target": 0.93,
+  "band": [
+    0.92,
+    0.94
+  ],
+  "symbols": "ROYGBP",
+  "colour_names": [
+    "Red",
+    "Orange",
+    "Yellow",
+    "Green",
+    "Blue",
+    "Purple"
+  ],
+  "palettes": [
+    [
+      0,
+      2,
+      4
+    ],
+    [
+      1,
+      3,
+      5
+    ]
+  ],
+  "quick": false,
+  "positions": "CSV row i (1-based) = reel position i; window shows positions s..s+6 top to bottom",
+  "reel_sets": {
+    "A": {
+      "file": "p1_reels_A_v2.csv",
+      "design": "HOT",
+      "weight": 205234,
+      "positions": 800
+    },
+    "B": {
+      "file": "p1_reels_B_v2.csv",
+      "design": "COLD",
+      "weight": 794766,
+      "positions": 120
+    }
+  },
+  "weights_by_target": [
+    {
+      "target": 0.5,
+      "A": 110341,
+      "B": 889659
+    },
+    {
+      "target": 0.6,
+      "A": 132409,
+      "B": 867591
+    },
+    {
+      "target": 0.7,
+      "A": 154477,
+      "B": 845523
+    },
+    {
+      "target": 0.8,
+      "A": 176545,
+      "B": 823455
+    },
+    {
+      "target": 0.9,
+      "A": 198613,
+      "B": 801387
+    },
+    {
+      "target": 0.93,
+      "A": 205234,
+      "B": 794766
+    }
+  ],
+  "hot_rtp_centre": 4.53141522499983,
+  "band_pass": true
+}

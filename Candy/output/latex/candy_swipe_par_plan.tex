@@ -1,0 +1,755 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\setlist{nosep,leftmargin=*}
+\setlist[description]{style=nextline,leftmargin=0pt,labelindent=0pt,labelwidth=0pt,labelsep=0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\KRW}{\mathrm{KRW}}
+\newcommand{\B}{B}
+\newcommand{\capmult}{49{,}999.95}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\title{Candy Swipe\\Incremental Mathematics Plan, PAR Structure\\and Required Delivery Artifacts}
+\author{Planning draft based on the client-supplied milestone proposal}
+\date{30 November 2026 --- revision 0.1}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.91\linewidth}{\textbf{Status: planning only; not an approved mathematical release.}
+No game implementation, tuned weights, numerical PAR, playable fixtures or
+RTP experiment is delivered by this document. Pending reference rulings,
+server contract, probability design and acceptance criteria block implementation.
+The proposed agent workflow does not automatically execute any stage.}}
+\end{center}
+
+\textbf{Authority.} The source is \emph{Candy-Swipe-Math-Milestones.pdf},
+client proposal v1, four pages, dated 30 November 2026, supplied with parsed
+text in the conversation. Page references below refer to that document.
+Reference version 59 is a behavioral reference; its demo/captures have not
+been independently inspected in this planning task. Original probabilities
+and implementation are required, not the reference's proprietary mathematics.
+The source supersedes previous chat proposals.
+
+\textbf{Companion files.} The task list and requirement mapping are
+\file{Candy/plan.md}; approval questions are \file{Candy/decisions.md}.
+This document defines the proposed structure of a Probability Accounting
+Report (PAR) and its reproducible supporting artifacts. All future paths
+are relative to the repository unless stated otherwise.
+
+\tableofcontents
+\newpage
+
+\section{Deliver in vertical mathematical slices}
+
+Each slice delivers a coherent rule addition, its state/probability inputs,
+editable PAR formulas, deterministic expected replays and independent checks.
+Do not implement every feature first and attempt to reconstruct the PAR later.
+Do not call an intentionally simplified prototype the completed base game.
+
+\begin{longtable}{L{0.09\linewidth}L{0.43\linewidth}L{0.37\linewidth}}
+\toprule
+Stage & Mathematical scope & PAR increment / exit evidence \\
+\midrule\endhead
+P0 & Capture-to-rule matrix, decisions, state/event/settlement design,
+interactive server compatibility and target feasibility. &
+ReadMe, RuleMatrix, approved input definitions; all dependent decisions
+explicit. No numerical target claims. \\
+P1 & Six-colour 7 by 7 board, legal adjacent swap, invalid/dead-board
+handling, plain three-piece clears, gravity and refill. &
+Inputs, Modes, Symbols, InitialBoard, Refill, BaseCascade, Settlement,
+Fixtures; exact chain counting and deterministic replay. \\
+P2 & Four-piece row/column, five-plus colour, L/T/+ rectangle clears,
+overlap precedence and collected multipliers. &
+ShapeClears, Multipliers; paying-opening and second-refill cases;
+PDF example reproduces. \\
+P3 & Rockets, bombs, arming after gravity and shuffle termination. &
+Specials, Shuffle, preliminary StrategyComparison;
+runnable pre-Ice base model, base strategy report and PAR at M2. \\
+P4 & Persistent magic meter and natural Ice, blocks, extra moves,
+bonus-wide payout and resume boundaries. &
+Meter, Ice, NaturalBonus; all block/extension/termination edges. \\
+P5 & Extra Luck at cost 2 B, with approved 2.5-times natural Ice
+entry rate per paid play. &
+ExtraLuck, EntryRates; persistent-session rate comparison. \\
+P6 & Enhanced Moves at 50 B: multiplier-break guarantee and
+increased rockets/bombs. &
+EnhancedMoves; supported-state/action guarantee and frequency evidence. \\
+P7 & Ice Bonus Buy at 100 B: five moves, saved/restored regular
+board and meter. &
+IceBuy; exact entry/completion/return and recovery fixtures. \\
+P8 & Multi Mayhem at 1,000 B: approved half-board selection,
+refill multipliers, activation persistence and all-mode lifecycle. &
+MultiMayhem, StateTransitions; five-mode integration pack at M3. \\
+P9 & Final tuning, paired policies, independent return checks,
+all-stake settlement and server comparisons. &
+Summary, Contributions, Distribution, TailRisk, Sensitivity,
+Validation, Release; final measured configuration at M4. \\
+\bottomrule
+\end{longtable}
+
+Development configurations explicitly disable unfinished features and carry a
+list of omissions. Their return estimates are not production Standard RTP.
+In particular, the pre-Ice base report cannot include a fictitious natural
+bonus contribution. Feature-level parameters are not isolated RTP targets:
+features interact through shared boards, refills, multipliers and meter state.
+
+\subsection{PDF milestones and proposed working boundary}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Milestone & Due from confirmed kickoff & Delivery & Proposal amount \\
+\midrule
+M1 & End of week 1 & Rules and first usable fixtures & USD 450 \\
+M2 & End of week 3 & Base/shared reproducible handoff & USD 1,350 \\
+M3 & End of week 5 & Natural Ice and all paid entries & USD 800 \\
+M4 & End of week 6 & Tuned release/server acceptance & USD 700 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The recorded total is USD 3,300; M1 plus M2 is USD 1,800.
+This is a plan based on the proposal, not acceptance of commercial terms.
+Calendar dates, holiday capacity and availability remain to be confirmed.
+M1 targets the first usable client pack at the end of week 1.
+The draft places pre-Ice specials/shuffle in M2 and full natural Ice in M3;
+confirm that base boundary during M1.
+
+M1 fixtures need an approved narrow P1/P2 implementation path, not the whole
+future engine. Include a rejected swap, zero award, paying opening and a
+second refill with a multiplier, with expected intermediate boards and KRW
+at both stake limits. Synthetic arithmetic illustrations below are not
+substitutes for seeded, playable fixtures.
+
+\section{Mathematical accounting fixed by the source}
+
+\subsection{Stakes, modes and actual charge}
+Let B be the displayed stake in whole KRW and \(c_m\) be the price of mode \(m\).
+The one accepted paid action charges
+\[
+ D_m=c_m B.
+\]
+Rejected actions, free bonus moves, cascades and replays never introduce
+another debit. The complete supported ladder is
+\[
+\begin{split}
+\mathcal{B}=\{&
+200,300,400,500,600,800,1000,1500,2000,3000,4000,5000,\\
+&6000,8000,10000,15000,20000,30000,40000,50000,\\
+&60000,80000,100000,150000,200000\}.
+\end{split}
+\]
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Paid entry & \(c_m\) & Debit at B=200 & Debit at B=200,000 \\
+\midrule
+Standard & 1 & 200 & 200,000 \\
+Extra Luck & 2 & 400 & 400,000 \\
+Enhanced Moves & 50 & 10,000 & 10,000,000 \\
+Ice Bonus Buy & 100 & 20,000 & 20,000,000 \\
+Multi Mayhem & 1,000 & 200,000 & 200,000,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Payout multiples expressed per B and return per \emph{actual charged stake}
+are distinct columns. Never compare a buy's B-normalized payout directly
+with its target RTP.
+
+\subsection{Unique breaks and chains}
+Let \(U_t\) be the union of candy coordinates broken in resolution step \(t\),
+after the approved match/special precedence rules. A candy broken by two
+overlapping effects counts once. Whether special/magic/multiplier cells
+contribute requires the precise classification ruling; do not silently
+count ice blocks as candies. Define
+\[
+ n_t=|U_t|,\qquad c_t=\left\lfloor n_t/3\right\rfloor,\qquad
+ C=\sum_t c_t.
+\]
+The remainder is discarded \emph{within each step}. In general,
+\[
+ \sum_t\left\lfloor n_t/3\right\rfloor
+ \ne \left\lfloor\sum_t n_t/3\right\rfloor.
+\]
+For example, steps breaking 4 then 2 candies give \(C=1+0=1\), not 2.
+This is a counting illustration, not a claim that the path is reachable
+without specials under every configuration.
+
+\subsection{Ordinary play award}
+For collected multiplier values \(v_1,\ldots,v_k\), the PDF specifies
+\[
+ M=\begin{cases}
+  1,&k=0,\\
+  \displaystyle\sum_{j=1}^k v_j,&k>0,
+ \end{cases}
+ \qquad
+ A_{\mathrm{ordinary}}^\ast=\frac{B}{20}\max(0,CM-1).
+\]
+The asterisk denotes an exact amount before settlement/capping.
+This is neither multiplication of collected values nor an automatic
+cascade multiplier ladder. The opening step can already pay; the
+subtraction is once per play, not a blanket prohibition on opening wins.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Arithmetic case & B=200 & B=200,000 \\
+\midrule
+\(C=1,M=1\): zero award & 0 & 0 \\
+\(C=2,M=1\): a possible paying opening & 10 & 10,000 \\
+\(C=4,M=2+5=7\): PDF example & 270 & 270,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A paying opening example must later have a legal board/swap fixture
+establishing its reachability. Pay for \(C=4,M=7\) is
+\((28-1)/20=1.35\) times B, not 1.95 or a product of 2 and 5.
+
+\subsection{Ice accounting}
+Let \(c_{u,t}\) be the chains on step \(t\) of free move \(u\). Let \(J\)
+be the set of destroyed ice blocks, with credited block values \(v_j\).
+The design must aggregate across the \emph{entire bonus}:
+\[
+ C_{\mathrm{ice}}=\sum_u\sum_t c_{u,t},\qquad
+ M_{\mathrm{ice}}=\Phi(\{v_j:j\in J\}),\qquad
+ A_{\mathrm{ice}}^\ast=\frac{B}{20}
+    \max(0,C_{\mathrm{ice}}M_{\mathrm{ice}}-1).
+\]
+For nonempty \(J\), the source specifies summing the multipliers from broken
+ice. The empty-set definition \(\Phi(\varnothing)\) and interaction with
+other bonus multiplier sources require D09/D10 approval. Do not silently
+borrow the ordinary-play default.
+
+Ice multipliers are credited only on destruction, not on cracking or on
+revealing a hidden value. The free first chain is subtracted once for the
+bonus, not once per free move. Each broken magic candy adds a free move,
+including on the last scheduled move. Termination on final block removal,
+extra moves, shuffle, cap or exhausted moves needs an approved priority.
+The exact hit-count treatment of simultaneous adjacent breaks is also pending.
+
+A natural bonus belongs to its triggering paid action:
+\[
+ A_{\mathrm{root}}^\ast
+ =A_{\mathrm{ordinary}}^\ast+A_{\mathrm{natural\ ice}}^\ast.
+\]
+An Ice Buy has its own paid origin and bonus award; no extra unplayed
+ordinary award should be invented. Trigger/buy overlap and mode-specific
+eligibility remain explicit state rules.
+
+\subsection{Exact KRW and cap decision}
+The in-game maximum is
+\[
+ K(B)=\capmult B=\frac{999999}{20}B.
+\]
+At the minimum stake this is KRW 9,999,990; at the maximum stake it is
+KRW 9,999,990,000. The latter exceeds unsigned 32-bit capacity, so export
+types and receiving-server ranges must be verified explicitly.
+The corresponding cap relative to debit is \(K(B)/(c_m B)=\capmult/c_m\).
+
+Let \(S_{\mathrm{approved}}\) denote the approved settlement rule:
+\[
+ A=S_{\mathrm{approved}}
+   (A_{\mathrm{ordinary}}^\ast,A_{\mathrm{ice}}^\ast,B,\text{root state}).
+\]
+One possible proposal is a combined root cap followed by a single floor:
+\[
+ A=\left\lfloor
+       \min(A_{\mathrm{ordinary}}^\ast+A_{\mathrm{ice}}^\ast,K(B))
+     \right\rfloor.
+\]
+\textbf{This proposal is not an approved rule.} D15 must freeze rounding,
+cap timing, trigger-plus-bonus aggregation, stop behavior and component
+allocation before M1 settlement fixtures are published.
+
+All 25 B values are divisible by 20. With integer multipliers/chains,
+ordinary arithmetic and the stated cap are integral on this ladder.
+This observation does not replace tests or settle fractional multiplier
+support, Ice rules or aggregation order. Boundary vectors must cover just
+below, exactly at and above cap. If exact boundary outcomes are unreachable,
+distinguish calculator-only vectors from reachable gameplay fixtures.
+
+\section{State, probability and visible choice}
+
+\subsection{State components the design must specify}
+The approved state specification should distinguish:
+\begin{itemize}
+\item Regular board, cell identities, colours, special directions,
+armed effects, refill source and stable/dead/shuffle state.
+\item Displayed B, selected mode, allowed choices and observable information.
+\item Magic meter progress, trigger pending/awarded state and carryover.
+\item Ice board, two rows of blocks, hit counters, revealed/hidden values,
+free moves remaining, bonus chains and destroyed-block multipliers.
+\item Saved regular board/meter for Ice Buy and the complete return snapshot.
+\item Accepted action/root wager identity, debit/award ledger, replay position,
+and RNG/version state sufficient for deterministic resume.
+\end{itemize}
+
+The rules role resolves what the player can do; the mathematical designer
+specifies the transition function and probability law. Conceptually,
+\[
+ S_{t+1}=T_\theta(S_t,a_t,Z_t),\qquad a_t\in\mathcal{A}(S_t),
+\]
+where \(Z_t\) is reproducible outcome randomness and \(\theta\) is the
+approved per-mode configuration shared by both benchmark policies.
+Do not use separate \(\theta\) for different players/policies.
+
+Board and meter persistence means successive paid rounds need not be
+independent. State whether a session starts fresh, carries progress or is
+sampled from an approved long-run distribution. Rejection-conditioned
+opening boards and guaranteed effects change the law and must be represented.
+
+\subsection{Feature rules that need explicit probability inputs}
+\begin{itemize}
+\item Initial board and refill weights, dependencies/conditioning, not
+only aggregate symbol frequencies.
+\item Rocket/bomb creation/landing/direction distributions and arming priority.
+\item Magic and multiplier placement/value laws, including overlap with specials.
+\item Ice block layouts, two/three-hit types, hidden value distributions
+and what information is visible when choosing.
+\item Extra Luck parameters and the resulting \emph{per-paid-play} Ice entry rate.
+\item Enhanced Moves support enforcing multiplier break for every allowed
+legal action; increased specials with declared baseline and denominator.
+\item Multi Mayhem half-board selection on 49 cells, value distribution,
+activation duration and continuing refill supply.
+\item Buy-entry distribution and exact restoration policy, not a guessed
+variant of the natural-entry board.
+\end{itemize}
+
+If \(q_{\mathrm{EL}}\) and \(q_{\mathrm{STD}}\) are natural Ice entries per
+paid play under the approved repeated-session protocol, the requirement is
+\[
+ q_{\mathrm{EL}}/q_{\mathrm{STD}}=2.5
+\]
+within an agreed validation tolerance, not a ratio of magic-symbol weights.
+The denominator must be positive, and \(q_{\mathrm{EL}}\leq1\); a conflict
+with the target configuration is escalated in M1, not hidden by changing
+the measurement protocol.
+
+\subsection{Server and platform boundary}
+The client owns the live server, wallet and UI. The math package defines
+state transitions, exports and recovery fixtures so their implementation can
+be compared. A replay of an already accepted action must reproduce the same
+state and amount without resampling, another debit or a duplicate award.
+
+Unspent meter progress resetting on refresh/exit is distinct from cancelling
+an accepted wager or erasing an awarded bonus. Demonstrate both transitions.
+Static weighted-outcome publication is not automatically equivalent to an
+interactive server responding to the actual visible-board swap. Resolve
+platform support before promising Stake Engine books/index files as a complete
+solution; any adapter must preserve the approved player-choice process.
+
+\section{Editable PAR workbook design}
+
+\subsection{Common sheet contract}
+Use one master workbook:
+\file{Candy/output/excel/candy_swipe_rtp_parameters.xlsx}.
+At milestones retain immutable copies under
+\file{Candy/output/releases/M1/} through \file{M4/}, with matching manifests.
+Do not maintain drifting private paytables per agent.
+
+Each sheet records:
+\begin{enumerate}
+\item Sheet purpose, rule/decision IDs, source page/capture and scope.
+\item Named editable inputs with units, valid ranges, probability denominator,
+mode/state conditioning and approval status.
+\item Derived editable formulas with links to shared inputs, not hard-coded
+output percentages; precision and rounding domain.
+\item Result provenance: exact/formula, independently justified,
+simulation estimate, or not yet measured.
+\item Source/rules/config/run versions, sample size and uncertainty where relevant.
+\item Fixtures and reconciliation checks, tolerances and explicit pass/fail.
+\end{enumerate}
+
+Changing an input must either recalculate its dependent formulas or clearly
+mark external simulation results stale. The workbook is not expected to
+enumerate all 49-cell states inside Excel. Imported simulation tables must
+carry the generating configuration hash; an editable weight is not a valid
+new RTP estimate until the appropriate computation is rerun.
+
+\subsection{Proposed worksheet catalog}
+Sheet names below fit Excel's 31-character limit. The ``first slice'' is the
+earliest introduction, not a claim that the sheet becomes final then.
+
+\begin{description}[itemsep=5pt]
+\item[\texttt{ReadMe} -- P0]
+Inputs: version/status, enabled rules, exclusions and rebuild instructions.
+Outputs: release identity, stale-result warnings; no blank fields disguised as zero.
+\item[\texttt{RuleMatrix} -- P0]
+Inputs: rule/capture/ruling/fixture references and approval owner/date.
+Outputs: coverage states, unresolved rows and justified unreachable cases.
+\item[\texttt{Inputs} -- P1]
+Inputs: B ladder, cap ratio, exact numeric representation and approved rulings.
+Checks: units, value domains and shared named inputs.
+\item[\texttt{Modes} -- P1]
+Inputs: five names, prices, feature eligibility and start/end-state references.
+Outputs: \(D_m=c_mB\); B-normalized versus debit-normalized columns.
+\item[\texttt{Symbols} -- P1]
+Inputs: six colours plus introduced special/magic/multiplier classes.
+Checks: support, weights, conditional normalization and allowed overlaps.
+\item[\texttt{InitialBoard} -- P1]
+Inputs: opening law, conditioning and redraw/dead-board handling.
+Checks: initial-state distribution provenance and legality invariants.
+\item[\texttt{Refill} -- P1]
+Inputs: source/weights and correlations conditional on mode/state.
+Checks: normalization, refill order and deterministic stream references.
+\item[\texttt{BaseCascade} -- P1]
+Inputs: broken-cell counts and step ledger.
+Outputs: \(c_t=\lfloor n_t/3\rfloor\), \(C=\sum c_t\); remainder tests.
+\item[\texttt{ShapeClears} -- P2]
+Inputs: 3/4/5+/L/T/+ expansion and priority table.
+Outputs: union of broken cells, overlap and orientation expected results.
+\item[\texttt{Multipliers} -- P2]
+Inputs: values, collection law and overlap classification.
+Outputs: \(M=\sum v_j\), default 1 only when none; \(B(CM-1)_+/20\).
+\item[\texttt{Settlement} -- P1]
+Inputs: exact ordinary/bonus amounts and approved rounding/cap order.
+Checks: all 25 stakes; raw/capped/rounded awards and component reconciliation.
+\item[\texttt{Fixtures} -- P1]
+Inputs: seed/state/action/run references and reachable/calculator-only labels.
+Outputs: expected boards, exact totals and independent-check status.
+\item[\texttt{Specials} -- P3]
+Inputs: rocket directions, bombs, generation, arming and interactions.
+Checks: first/next-step effects, clipped blasts and once-only counts.
+\item[\texttt{Shuffle} -- P3]
+Inputs: landing/initial/dead-board rules and event priority.
+Checks: retained C/M, terminated work and next-board transition fixtures.
+\item[\texttt{Meter} -- P4]
+Inputs: collection, overflow, reset, trigger and carryover laws.
+Outputs: three-magic progress, trigger entries and session boundary accounting.
+\item[\texttt{Ice} -- P4]
+Inputs: block layouts/hits/values, extra moves, choices and termination.
+Outputs: bonus-wide C, destroyed-block M, one subtraction and edge ledgers.
+\item[\texttt{NaturalBonus} -- P4]
+Inputs: trigger and child bonus ledger keyed by paid origin.
+Checks: root ordinary plus natural bonus; no duplicate debit/credit.
+\item[\texttt{ExtraLuck} -- P5]
+Inputs: mode parameters, debit 2 B and matched session protocol.
+Outputs: mode return, natural-entry rate and target-ratio reconciliation.
+\item[\texttt{EntryRates} -- P5]
+Inputs: eligible paid counts, entries and session/policy IDs.
+Outputs: entries/paid plays and ratio uncertainty, not a symbol-weight proxy.
+\item[\texttt{EnhancedMoves} -- P6]
+Inputs: mode parameters, debit 50 B and support/guarantee definition.
+Checks: all-legal-action guarantee and rocket/bomb frequency denominators.
+\item[\texttt{IceBuy} -- P7]
+Inputs: entry distribution, saved state, five moves and debit 100 B.
+Outputs: buy-only stats, exact restore and return divided by 100 B.
+\item[\texttt{MultiMayhem} -- P8]
+Inputs: debit 1,000 B, approved half49 law and refill persistence.
+Checks: selection support, activation boundaries and payout/debit.
+\item[\texttt{StateTransitions} -- P8]
+Inputs: regular, bonus, mode, B, exit and resume transitions.
+Checks: choice availability, saved state and once-only debit/award invariants.
+\item[\texttt{Summary} -- P9]
+Inputs: mode/policy identity, final config and actual charged stake totals.
+Outputs: RTP, hit/profit/bonus rates, sample sizes, CIs and acceptance state.
+\item[\texttt{Contributions} -- P9]
+Inputs: disjoint ordinary/natural/bought component ledgers.
+Checks: component award sums equal settled total, including cap/rounding loss.
+\item[\texttt{Distribution} -- P9]
+Inputs: normalized payouts and predeclared buckets/quantiles.
+Outputs: zero, below/equal/above-cost, standard deviation, cascade/bonus lengths.
+\item[\texttt{StrategyComparison} -- P3]
+Inputs: policy score/ties, observation boundary and paired sessions.
+Outputs: per-mode policy returns and session-aware difference/95\% CI.
+\item[\texttt{TailRisk} -- P9]
+Inputs: rare outcomes, uncapped/settled values and occurrence counts.
+Outputs: cap effects, tail contribution, defensible bounds/inconclusive status.
+\item[\texttt{Sensitivity} -- P9]
+Inputs: approved perturbations of shared probability parameters.
+Outputs: both-policy target feasibility; not a second production config/player.
+\item[\texttt{Validation} -- P9]
+Inputs: independent oracle and replay, config, PAR and server checks.
+Outputs: expected and actual values, tolerances, gate failures and revision trace.
+\item[\texttt{Release} -- P9]
+Inputs: manifest and source, rule, config, schema, RNG and dependency identities.
+Checks: artifact hashes, reproduction command, approval and support references.
+\end{description}
+
+\subsection{Contribution discipline}
+Base/feature returns are accounting components of the same sampled process,
+not independent probabilities to multiply and add without state conditioning.
+For settled components \(A_{r,j}\),
+\[
+ \sum_j A_{r,j}=A_r,\qquad
+ \widehat R_j=\frac{\sum_r A_{r,j}}{\sum_r D_r},\qquad
+ \sum_j\widehat R_j=\widehat R.
+\]
+The allocation of cap clipping and integer rounding among components must be
+approved under D15. Alternatively show raw component returns and explicit
+cap/rounding adjustments with an exact reconciliation. A natural bonus may
+not appear once in the trigger mode and again as a separate bought return.
+Buy statistics and natural-entry frequency are separate.
+
+\section{Return, strategy and uncertainty}
+
+\subsection{Return and risk metrics}
+For a mode/policy experiment use
+\[
+ \widehat R=\frac{\sum_{r=1}^N A_r}{\sum_{r=1}^N D_r},\qquad
+ X_r=A_r/D_r.
+\]
+Report positive-award frequency, \(P(X>1)\), zero and
+\(0<X<1\), \(X=1\), \(X>1\) buckets, quantiles and standard deviation of
+\(X\). Report natural entries per paid play, bought-feature stats, cascade
+length, bonus duration, rare-tail contribution and cap effect.
+If stakes vary, \(\widehat R\) is not the unweighted average of \(X_r\).
+
+For weighted finite outcome tables, if such tables are appropriate to the
+approved architecture, return can be calculated exactly from weights and
+charges. This does not justify replacing an interactive state/choice
+process with separately reweighted policy outcomes.
+
+\subsection{Benchmark policies}
+Uniform random policy samples uniformly from a canonical list of legal
+swaps. Duplicate orientations must not double-count the same action unless
+the approved mechanics genuinely distinguish their direction/effects.
+
+The deterministic strongest-visible policy is a precisely specified
+\emph{one-move heuristic}, not a claim of optimal play. M1 must freeze:
+\begin{itemize}
+\item Allowed observation, including public board, specials, meter, visible
+ice and moves, but excluding unrevealed values or future refill randomness.
+\item A numerical or lexicographic score of visible one-step outcomes.
+Recommended candidates include immediate credited value, visible multiplier
+collection, meter progress and predictable special effects; their order is
+not approved by this document.
+\item Canonical coordinate ordering for ties and any equivalent actions.
+\item All bonus choices, invalid/dead-board behavior and stopping actions.
+\end{itemize}
+
+Implement a no-hidden-information check: identical observations must yield
+the same deterministic action despite different hidden states/randomness.
+Random-policy selection draws should be separated from outcome RNG.
+
+\subsection{Paired seeds without destroying persistent gameplay}
+At least 1,000,000 \emph{paired paid rounds per mode} are required on the
+final configuration; both policies include their own bonus choices.
+The run manifest specifies master seeds, independent session seeds, RNG
+algorithm/version and how random streams are paired.
+
+Pair sessions at a shared permitted initial state. Once policies choose
+different actions, keep each policy's own subsequent board/meter history.
+Do not force them back to a common board after each paid round: that changes
+the game being measured. A documented event-keyed/counter-stream scheme can
+provide common exogenous randomness despite different draw counts, if chosen
+by the approved RNG design. Mere reuse of an integer seed is not proof of
+correct pairing.
+
+For independent paired sessions \(s=1,\ldots,S\), let
+\(Y_{s,p}\) and \(D_{s,p}\) be total settled awards and debits for policy \(p\).
+Then
+\[
+ \widehat R_p=\frac{\sum_sY_{s,p}}{\sum_sD_{s,p}},\qquad
+ \widehat\Delta=\widehat R_{\mathrm{visible}}-\widehat R_{\mathrm{random}}.
+\]
+An approved paired session-cluster bootstrap can resample whole paired
+sessions and recompute both ratios and their difference. It must not
+resample dependent moves as IID observations. Record session count/length,
+initialization, resets, any justified burn-in, CI construction and stopping
+rule. If a single continuing session is used, adopt and justify an
+appropriate dependence-aware alternative before running acceptance.
+
+Report mode switching and meter carry-in advantages separately from
+fixed-mode benchmarks. A zero-award move can still build future meter value;
+its standalone payout does not describe the whole strategy incentive.
+
+\subsection{Acceptance is a decision, not a sample-size promise}
+One configuration per mode must target central RTP 93.0\%, with the
+92.0--94.0\% band under both policies. M1 must decide whether acceptance
+requires CIs within the band or another explicit precision rule.
+A numerical target is not a proof of feasibility.
+
+One million pairs is a minimum, not a guarantee of adequate precision.
+Expose rare-event counts and their tail contribution; use an independently
+justified analytical bound, conditional enumeration, regenerative/reward
+argument or an approved additional experiment when a mode remains
+inconclusive. A smaller-state exact calculation is useful for engine
+validation but must not be labelled an exact full-game RTP proof.
+
+The independent checker must not call the production settlement routine as
+its expected-value oracle. Full return justification should use independent
+reasoning appropriate to the approved state law, not another seed of the
+same simulator labelled ``theory''. Report assumptions and residual error.
+
+\section{Required artifacts and replay contract}
+
+\subsection{Artifact families}
+\begin{description}[itemsep=5pt]
+\item[Rules packet]
+\file{Candy/output/catalog/candy_swipe_rag_packet.md},
+\file{coverage_matrix.csv}, capture/help index and signed rulings.
+Every required row has evidence/ruling/fixture or justified unreachable status.
+\item[Design specification]
+\file{Candy/output/design/math_contract.md}: state, probability, ordering,
+payout, policy and schema design. No unresolved core rule silently implemented.
+\item[Mathematical source]
+\file{Candy/src/}: generator, board/feature transitions, payout, RNG,
+policies and simulator. Runnable from a clean pinned environment with
+reproducible cases.
+\item[Weights/configs]
+\file{Candy/configs/}: per-mode support, exact weights, values, conditioning
+and approved numerical parameters. One version/mode shared across policies,
+with probability/support checks.
+\item[Editable PAR]
+\file{Candy/output/excel/candy_swipe_rtp_parameters.xlsx}: named inputs,
+formulas and labelled measured results. PAR/source/independent totals agree;
+stale configs flagged.
+\item[Replay schema]
+\file{Candy/output/schema/replay.schema.json}: versioned server-neutral
+state/event/settlement format. Client/server can consume it; upgrade
+compatibility documented.
+\item[Fixtures]
+\file{Candy/output/fixtures/}: seeded named gameplay cases and separate
+expected vectors. Every intermediate state and KRW award compares exactly.
+\item[Independent checks]
+\file{Candy/tests/independent_payout.py}: all-stake and replay verification,
+without reusing the production payout function for expected values.
+\item[Reports]
+\file{Candy/output/reports/}: strategies, independent return, tail/rate/
+guarantee, contribution and server comparison evidence. Actual counts,
+seeds, CIs and non-pooled per-mode outcomes.
+\item[Environment and instructions]
+\file{Candy/requirements.lock} and \file{Candy/reproduce.ps1}: documented
+prerequisites and command. The independent server team reproduces results
+in its environment.
+\item[Milestone release]
+\file{Candy/output/releases/M1/} through \file{M4/}: manifest, immutable
+artifacts and verification summary. Authorized source revision/tag,
+SHA-256 identities and no mixed configs.
+\item[Rights/components]
+Release license/component inventory and agreed rights. Restrictions
+disclosed before kickoff; custom rights contract signed.
+\end{description}
+
+The path family separates this game from existing repository game outputs.
+Add Stake Engine-specific publication artifacts only after platform
+compatibility is approved; do not claim they already exist.
+The current LaTeX source/PDF is planning documentation, not the future
+validated mathematical report.
+
+\subsection{Minimum contents of each replay vector}
+Every named vector must contain, in a schema approved with the engineers:
+\begin{enumerate}
+\item Fixture ID, requirement/ruling references, reachability class,
+source/rules/config/schema/RNG versions and deterministic seed/stream identity.
+\item Root paid-entry identity, session/action identity, selected mode,
+displayed B, actual debit, allowed/selected action and accepted/rejected status.
+\item Complete starting state, including saved regular state for buys;
+a separate public observation view so tests do not leak hidden data to policies.
+\item For each step: board before/after, chosen swap where applicable,
+unique clear coordinates, cause/effect links, armed/fired specials and
+cell identities through gravity, refill symbols and their coordinates.
+\item Meter before/after, ice block hits/visibility/destruction/value credits,
+moves remaining/added and pending/active bonus transitions.
+\item Step chain count, discarded remainder, collected multipliers,
+running ordinary/bonus totals and stop/termination reason.
+\item Exact pre-cap/pre-rounding awards, cap/rounding adjustments,
+settled whole-KRW award, component allocation, final/restored state.
+\item Independent expected values and before/after resume vectors proving
+no second debit or duplicate award.
+\end{enumerate}
+
+Use explicit exact numeric fields or a documented rational representation.
+Do not rely on implementation-specific floating-point display formatting
+as the settlement contract. Preserve identifiers required to compare a
+replay with an accepted result after an interruption.
+
+\subsection{Coverage and release manifests}
+Coverage rows include all mode and feature boundaries, not only happy paths:
+invalid/dead/initial boards; shape overlaps; specials in both orders;
+shuffle with pending line/special/meter effects; Ice zero, hits, final block,
+extensions and expiry; buy restoration; mode/B changes; refresh/exit;
+duplicates/resume; all 25 stakes and cap limits. Include zero,
+positive-below/equal/above-cost, rare and capped outcomes wherever reachable.
+An unreachable claim needs a rule/support argument, not failure to find
+an example by random sampling.
+
+Each release manifest records source revision (and tag when authorized),
+rules, config, schema, RNG and dependency identities, hash of each distributed
+artifact, generator command, verification command, policy definition,
+seed/session/sample manifest, status and known limitations.
+Tuning changes require new hashes and regenerated downstream reports and
+fixtures. Passing an older config does not certify a later one.
+
+\section{Agent responsibilities and quality gates}
+
+\begin{description}
+\item[Coordinator (team lead)] Owns plan/dependencies, bounded task dispatch,
+milestone readiness and escalation. Cannot sign off its own produced evidence.
+\item[Rules analyst (PM)] Owns what the reference requires, capture mapping,
+acceptance cases and client decisions. Produces documentation, not code.
+\item[Math designer (architect)] Owns how state, probability, PAR formulas,
+policy statistics and server contracts are specified. Does not invent rules
+or implement production source.
+\item[Implementer (backend)] Produces approved source, configs, workbook
+generation and focused tests, one slice at a time. Cannot approve its own
+reference compliance.
+\item[Verifier (tester)] Executes independent arithmetic/replay/statistical
+and server checks. Writes tests/reports, not production repairs.
+\end{description}
+
+Each role receives a task ID, approved input versions, output boundary,
+expected evidence and stopping condition. Ambiguity is escalated to the
+rules/designer role and client; it is not guessed by the implementer.
+The same files have one writer; verification consumes frozen snapshots.
+These reusable agents are not an instruction to run the full pipeline now.
+
+\begin{enumerate}
+\item \textbf{Rules gate:} source matrix complete for the slice; approvals
+recorded; missing inputs block downstream work.
+\item \textbf{Design gate:} state/probability/event/settlement/export/policy
+definitions precise and compatible with the intended server.
+\item \textbf{Slice gate:} source, PAR increment and fixtures agree on
+every new rule and preserve accepted existing behavior.
+\item \textbf{Integration gate:} every paid entry and natural Ice can be
+replayed and independently settled; state/choice boundaries covered.
+\item \textbf{Release gate:} final configuration measured under both policies,
+precision criteria met or explicitly unresolved, all stakes checked,
+server findings reconciled, coverage and manifests closed.
+\end{enumerate}
+
+Gate acceptance is PASS or FAIL with evidence. ``Implemented'' is not
+``verified''; unmeasured RTP, missing captures and incomplete server
+comparison cannot be hidden behind a passing test count.
+
+\section{Open decisions and support boundary}
+
+The full D01--D19 register is in \file{Candy/decisions.md}. Critical decisions
+before executable fixture freeze include initial/stable/dead-board laws;
+invalid/legal swap details; shape and special precedence; shuffle ordering;
+Ice empty multiplier/hits/termination; meter and refresh behavior;
+buy snapshots; mode-switch timing; Enhanced guarantee support;
+Multi Mayhem half49; exact KRW/cap allocation; policy definition;
+statistical precision/feasibility; and interactive platform support.
+
+The PDF requests two consolidated tuning rounds, two server-validation
+rounds, 12 engineering support hours over ten business days after handoff,
+and correction without extra fee of reproducible departures from signed
+rules reported within 30 days. Agreed missing functionality remains part
+of delivery. Those terms need commercial confirmation; this document
+records them rather than accepting a booking or promising availability.
+
+Provide editable commissioned source and agreed commercial use/host/modify/
+maintain rights, including engineering partners. Disclose all pre-existing
+components and restrictions before kickoff. Third-party licenses, taxes,
+external certification and platform charges remain as specified in the
+proposal; the planning artifact does not grant rights it does not own.
+
+\textbf{Next authorized step:} approve this staging approach, then begin
+the rules/capture matrix and resolve the M1 decisions with the client.
+Do not start a full simulator or numerical balancing from this draft.
+
+\end{document}
